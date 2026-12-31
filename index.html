@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حريقة — جدول تمرينك الشخصي</title>
+  <meta name="description" content="تطبيق حريقة (7are2a) للياقة البدنية: شريط تنقل كلاسيك ودايناميك، حاسبة سعرات وماكروز حسب هدفك، جداول تمرين ذكية ويدوية، محلل وجبات بالكاميرا ومساعد AI." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+    <link rel="icon" type="image/png" href="1.png" />
+  <link rel="apple-touch-icon" href="1.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="حريقة" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <!-- Seasonal Effects Layer -->
+  <div id="seasonalLayer" class="fixed inset-0 pointer-events-none z-20 overflow-hidden" aria-hidden="true"></div>
+
+
+  <!-- ===================== AUTH SCREEN ===================== -->
+  <div id="authScreen" class="max-w-md mx-auto px-4 py-5 sm:py-7 fade-in">
+    <div class="flex items-center justify-end gap-2 mb-4">
+      <button type="button" id="authLangBtn"
+        class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
+        English
+      </button>
+      <button type="button" id="authThemeBtn"
+        class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--foreground)] hover:opacity-85 transition cursor-pointer inline-flex items-center gap-1.5"
+        aria-label="Toggle theme">
+        <span id="authThemeIcon"></span>
+        <span id="authThemeLabel"></span>
+      </button>
+    </div>
+
+    <div class="flex flex-col items-center text-center mb-6">
+      <div class="fire-logo-wrap w-16 h-16 rounded-2xl mb-3 flex items-center justify-center relative">
+        <div class="fire-ring" aria-hidden="true"></div>
+        <div class="w-16 h-16 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--border)] flex items-center justify-center overflow-hidden shadow-sm relative z-10">
+        <img src="1.png" alt="حريقة" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+        <svg class="hidden" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+        </svg>
+      </div>
+      </div>
+      <h1 id="authBrandName" class="text-2xl font-bold text-[var(--foreground)]"></h1>
+      <p id="authBrandTagline" class="text-xs text-[var(--muted-foreground)] mt-1"></p>
+    </div>
+
+    <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-5">
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[var(--background)] border border-[var(--card-border)]" role="tablist">
+        <button type="button" id="tabLoginBtn" role="tab" aria-selected="true"
+          class="py-2 rounded-lg text-xs font-semibold transition cursor-pointer"></button>
+        <button type="button" id="tabRegisterBtn" role="tab" aria-selected="false"
+          class="py-2 rounded-lg text-xs font-semibold transition cursor-pointer"></button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="space-y-3.5">
+        <div>
+          <label for="loginIdentifier" id="lblLoginIdentifier" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5"></label>
+          <input id="loginIdentifier" type="text" required autocomplete="username"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+        </div>
+        <div>
+          <label for="loginPassword" id="lblLoginPassword" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5"></label>
+          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+        </div>
+
+        <p id="loginError" class="hidden text-xs font-medium text-[var(--error)]"></p>
+
+        <button type="submit" id="btnLoginSubmit"
+          class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition cursor-pointer"></button>
+
+        <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
+          <button type="button" id="demoQuickLoginBtn"
+            class="w-full py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-[var(--foreground)] hover:opacity-85 transition cursor-pointer"></button>
+          <div id="savedAccountsBox" class="hidden space-y-1.5 pt-1">
+            <p id="lblSavedAccounts" class="text-xs text-[var(--muted-foreground)]"></p>
+            <div id="savedAccountsList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </form>
+
+      <!-- REGISTER WIZARD -->
+      <form id="registerForm" class="hidden space-y-4">
+        <div class="flex items-center gap-2 text-xs">
+          <div id="step1Indicator" class="flex-1 h-1.5 rounded-full bg-[var(--primary)] transition-colors"></div>
+          <div id="step2Indicator" class="flex-1 h-1.5 rounded-full bg-[var(--card-border)] transition-colors"></div>
+        </div>
+        <p id="registerStepLabel" class="text-xs font-semibold text-[var(--muted-foreground)]"></p>
+
+        <!-- STEP 1 -->
+        <div id="regStep1" class="space-y-3.5">
+          <div class="flex items-center gap-3.5 p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+            <div id="regAvatarPreview" class="w-14 h-14 rounded-full bg-[var(--card)] border border-[var(--border)] flex items-center justify-center overflow-hidden shrink-0 text-xs font-bold text-[var(--muted-foreground)]"></div>
+            <div class="flex-1 min-w-0">
+              <p id="lblRegPhotoTitle" class="text-xs font-semibold text-[var(--foreground)]"></p>
+              <p id="lblRegPhotoSub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+              <label for="regAvatarInput" id="lblRegPhotoPick" class="inline-block mt-1.5 text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer"></label>
+              <input id="regAvatarInput" type="file" accept="image/*" class="hidden" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="regFirstName" id="lblRegFirstName" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+              <input id="regFirstName" type="text" required
+                class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            </div>
+            <div>
+              <label for="regLastName" id="lblRegLastName" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+              <input id="regLastName" type="text" required
+                class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            </div>
+          </div>
+
+          <div>
+            <label for="regIdentifier" id="lblRegIdentifier" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+            <input id="regIdentifier" type="text" required
+              class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+
+          <div>
+            <label for="regPassword" id="lblRegPassword" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+            <input id="regPassword" type="password" required minlength="4"
+              class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="regAge" id="lblRegAge" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+              <input id="regAge" type="number" required min="12" max="90" value="23"
+                class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            </div>
+            <div>
+              <label for="regWeight" id="lblRegWeight" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+              <input id="regWeight" type="number" required min="30" max="250" step="0.5" value="76"
+                class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            </div>
+            <div>
+              <label for="regHeight" id="lblRegHeight" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+              <input id="regHeight" type="number" required min="120" max="230" value="178"
+                class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            </div>
+          </div>
+
+          <!-- Gender Selection -->
+          <div>
+            <p id="lblRegGender" class="text-xs font-medium text-[var(--muted-foreground)] mb-1.5"></p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-reg-gender="male" id="regGenderMaleBtn" class="reg-gender-btn py-2 rounded-xl border text-xs font-bold transition cursor-pointer"></button>
+              <button type="button" data-reg-gender="female" id="regGenderFemaleBtn" class="reg-gender-btn py-2 rounded-xl border text-xs font-bold transition cursor-pointer"></button>
+            </div>
+          </div>
+
+          <!-- Goal Selection (Cutting / Bulking / Fitness) -->
+          <div>
+            <p id="lblRegGoal" class="text-xs font-semibold text-[var(--foreground)] mb-1.5"></p>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-reg-goal="fatloss" class="reg-goal-btn p-2.5 rounded-xl border text-center transition cursor-pointer">
+                <span id="regGoalCutTitle" class="block text-xs font-bold"></span>
+                <span id="regGoalCutSub" class="block text-[10px] mt-0.5 opacity-80"></span>
+              </button>
+              <button type="button" data-reg-goal="muscle" class="reg-goal-btn p-2.5 rounded-xl border text-center transition cursor-pointer">
+                <span id="regGoalBulkTitle" class="block text-xs font-bold"></span>
+                <span id="regGoalBulkSub" class="block text-[10px] mt-0.5 opacity-80"></span>
+              </button>
+              <button type="button" data-reg-goal="fitness" class="reg-goal-btn p-2.5 rounded-xl border text-center transition cursor-pointer">
+                <span id="regGoalFitTitle" class="block text-xs font-bold"></span>
+                <span id="regGoalFitSub" class="block text-[10px] mt-0.5 opacity-80"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Calculated Calories & Macros Preview -->
+          <div id="regCalPreview" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p id="lblRegCalPreviewTitle" class="text-xs font-bold text-[var(--foreground)]"></p>
+              <span id="regCalPreviewTarget" class="px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold tabular-nums">0 kcal</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-center">
+              <div class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+                <p id="lblRegPrevProt" class="text-[10px] text-[var(--muted-foreground)]"></p>
+                <p id="regPrevProt" class="text-xs font-bold tabular-nums text-[var(--primary)] mt-0.5">0g</p>
+              </div>
+              <div class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+                <p id="lblRegPrevCarb" class="text-[10px] text-[var(--muted-foreground)]"></p>
+                <p id="regPrevCarb" class="text-xs font-bold tabular-nums text-[var(--accent)] mt-0.5">0g</p>
+              </div>
+              <div class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+                <p id="lblRegPrevFat" class="text-[10px] text-[var(--muted-foreground)]"></p>
+                <p id="regPrevFat" class="text-xs font-bold tabular-nums text-[var(--warning)] mt-0.5">0g</p>
+              </div>
+              <div class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+                <p id="lblRegPrevWater" class="text-[10px] text-[var(--muted-foreground)]"></p>
+                <p id="regPrevWater" class="text-xs font-bold tabular-nums text-[var(--success)] mt-0.5">0L</p>
+              </div>
+            </div>
+            <p id="lblRegCalPreviewHint" class="text-[10px] text-[var(--muted-foreground)]"></p>
+          </div>
+
+          <p id="regStep1Error" class="hidden text-xs font-medium text-[var(--error)]"></p>
+
+          <button type="button" id="regNextBtn"
+            class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition cursor-pointer"></button>
+        </div>
+
+        <!-- STEP 2 -->
+        <div id="regStep2" class="hidden space-y-4">
+          <div id="regStep2CalBanner" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p id="regStep2GoalLabel" class="text-xs font-bold text-[var(--foreground)]"></p>
+              <p id="regStep2CalMeta" class="text-[11px] text-[var(--muted-foreground)] mt-0.5 tabular-nums"></p>
+            </div>
+            <span id="regStep2CalValue" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold tabular-nums shrink-0"></span>
+          </div>
+
+          <div>
+            <p id="lblRegLocation" class="text-xs font-semibold text-[var(--foreground)] mb-2"></p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-reg-loc="gym" class="reg-loc-btn p-3 rounded-xl border text-center transition cursor-pointer">
+                <span id="regLocGymTitle" class="block text-sm font-bold"></span>
+                <span id="regLocGymSub" class="block text-xs mt-0.5 opacity-80"></span>
+              </button>
+              <button type="button" data-reg-loc="home" class="reg-loc-btn p-3 rounded-xl border text-center transition cursor-pointer">
+                <span id="regLocHomeTitle" class="block text-sm font-bold"></span>
+                <span id="regLocHomeSub" class="block text-xs mt-0.5 opacity-80"></span>
+              </button>
+            </div>
+          </div>
+
+          <div id="regEquipmentSection" class="hidden space-y-2 p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="flex items-center justify-between">
+              <p id="lblRegEquipTitle" class="text-xs font-semibold text-[var(--foreground)]"></p>
+              <span id="lblRegEquipSub" class="text-xs text-[var(--muted-foreground)]"></span>
+            </div>
+            <div id="regEquipmentChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <p id="lblRegDays" class="text-xs font-semibold text-[var(--foreground)]"></p>
+              <span id="regDaysCount" class="text-xs text-[var(--muted-foreground)] tabular-nums"></span>
+            </div>
+            <div id="regDaysChips" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
+
+          <p id="regStep2Error" class="hidden text-xs font-medium text-[var(--error)]"></p>
+
+          <div class="flex gap-2">
+            <button type="button" id="regBackBtn"
+              class="px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-[var(--foreground)] hover:opacity-85 transition cursor-pointer"></button>
+            <button type="submit" id="btnRegSubmit"
+              class="flex-1 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition cursor-pointer"></button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <p id="authFooterNote" class="text-center text-xs text-[var(--muted-foreground)] mt-4"></p>
+  </div>
+
+  <!-- ===================== MAIN APP SHELL (Dynamic Island / Classic Navigation) ===================== -->
+  <div id="appShell" class="hidden max-w-md mx-auto min-h-screen flex flex-col">
+
+    <!-- Dynamic Island Backdrop (when expanded) -->
+    <div id="islandBackdrop" class="hidden fixed inset-0 z-30 bg-black/30 backdrop-blur-[1px]"></div>
+
+    <!-- Top Dynamic Island Container -->
+    <div id="dynamicIslandWrapper" class="hidden sticky top-0 z-40 px-4 pt-3 pb-2 flex justify-center pointer-events-none">
+      <div id="dynamicIsland" class="dynamic-island island-collapsed pointer-events-auto" role="navigation" aria-label="Dynamic Island Navigation">
+        <!-- Collapsed Pill Trigger -->
+        <button type="button" id="islandTrigger" class="w-full flex items-center justify-between gap-2.5 cursor-pointer text-start focus:outline-none">
+          <div class="flex items-center gap-2 min-w-0">
+            <div id="islandAvatar" class="w-7 h-7 rounded-full bg-white/15 border border-white/20 flex items-center justify-center overflow-hidden shrink-0 text-xs font-bold text-white"></div>
+            <div class="min-w-0 leading-tight">
+              <p id="islandUserName" class="text-xs font-bold text-white truncate max-w-[125px]"></p>
+              <p id="islandCurrentPage" class="text-[11px] text-[#94a3b8] truncate leading-none mt-0.5"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-[#14b8a6]"></span>
+            <svg id="islandChevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-200" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Expanded Navigation Panel -->
+        <div id="islandExpandedPanel" class="hidden mt-3 pt-3 border-t border-white/10 space-y-3 island-menu-enter">
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-6 h-6 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] overflow-hidden flex items-center justify-center shrink-0">
+                <img src="1.png" alt="حريقة" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+                <svg class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+              </div>
+              <span id="islandBrandName" class="text-xs font-bold text-white truncate"></span>
+            </div>
+            <span class="text-[10px] text-[#94a3b8]">Dynamic</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-nav="home" class="island-nav-btn flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-2xl transition cursor-pointer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+              <span id="navLblHome" class="text-xs font-semibold truncate max-w-full"></span>
+            </button>
+
+            <button type="button" data-nav="schedule" class="island-nav-btn flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-2xl transition cursor-pointer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              <span id="navLblSchedule" class="text-xs font-semibold truncate max-w-full"></span>
+            </button>
+
+            <button type="button" data-nav="calories" class="island-nav-btn flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-2xl transition cursor-pointer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+              <span id="navLblCalories" class="text-xs font-semibold truncate max-w-full"></span>
+            </button>
+
+            <button type="button" data-nav="exercises" class="island-nav-btn flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-2xl transition cursor-pointer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"></path><path d="m18 22 4-4"></path><path d="m2 6 4-4"></path><path d="m3 10 7-7"></path><path d="m14 21 7-7"></path></svg>
+              <span id="navLblExercises" class="text-xs font-semibold truncate max-w-full"></span>
+            </button>
+
+            <button type="button" data-nav="profile" class="island-nav-btn flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-2xl transition cursor-pointer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span id="navLblProfile" class="text-xs font-semibold truncate max-w-full"></span>
+            </button>
+
+            <button type="button" data-nav="settings" class="island-nav-btn flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-2xl transition cursor-pointer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              <span id="navLblSettings" class="text-xs font-semibold truncate max-w-full"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+            <span class="inline-flex items-center gap-1.5 text-xs text-[#94a3b8]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>
+              <span id="headerApiBadge"></span>
+            </span>
+            <button id="islandLogoutBtn" type="button"
+              class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-[#fca5a5] transition cursor-pointer inline-flex items-center gap-1.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+              <span id="islandLogoutLbl"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Classic Top Header (shown when navStyle === 'classic') -->
+    <header id="classicHeader" class="hidden sticky top-0 z-40 px-4 py-2.5 bg-[var(--card)]/95 backdrop-blur-md border-b border-[var(--border)] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="fire-logo-wrap fire-logo-sm w-9 h-9 rounded-xl flex items-center justify-center shrink-0 relative">
+          <div class="fire-ring" aria-hidden="true"></div>
+          <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--card-border)] overflow-hidden flex items-center justify-center relative z-10">
+          <img src="1.png" alt="حريقة" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+          <svg class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+        </div>
+        </div>
+        <div class="min-w-0 leading-tight">
+          <p id="classicBrandName" class="text-sm font-bold text-[var(--foreground)] truncate"></p>
+          <p id="classicCurrentPage" class="text-[11px] text-[var(--muted-foreground)] truncate"></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="classicAvatar" class="w-8 h-8 rounded-full bg-[var(--background)] border border-[var(--border)] flex items-center justify-center overflow-hidden text-xs font-bold text-[var(--foreground)]"></div>
+        <button id="classicLogoutBtn" type="button"
+          class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[11px] font-semibold text-[var(--error)] hover:opacity-85 transition cursor-pointer inline-flex items-center gap-1">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <span id="classicLogoutLbl"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scroll Area -->
+    <main id="mainContent" class="flex-1 px-4 pt-2 pb-16 space-y-4">
+
+      <!-- ===== HOME VIEW ===== -->
+      <section id="viewHome" class="space-y-4 fade-in">
+      <!-- Seasonal Greeting Banner -->
+        <div id="seasonalBanner" class="hidden rounded-2xl border p-3 flex items-center justify-between gap-3 fade-in">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="seasonalIcon" class="text-xl shrink-0"></span>
+            <div class="min-w-0">
+              <p id="seasonalTitle" class="text-xs font-bold truncate"></p>
+              <p id="seasonalSub" class="text-[11px] opacity-85 truncate"></p>
+            </div>
+          </div>
+          <span id="seasonalBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0"></span>
+        </div>
+
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 flex items-center gap-3.5">
+          <div id="homeAvatar" class="w-14 h-14 rounded-full bg-[var(--background)] border border-[var(--border)] flex items-center justify-center overflow-hidden shrink-0 text-base font-bold text-[var(--foreground)]"></div>
+          <div class="flex-1 min-w-0">
+            <p id="lblHomeGreeting" class="text-xs text-[var(--muted-foreground)]"></p>
+            <h2 id="homeUserName" class="text-lg font-bold text-[var(--foreground)] truncate"></h2>
+            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+              <span id="homeLocationBadge" class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--card-border)] text-xs font-medium text-[var(--foreground)]"></span>
+              <span id="homeDaysBadge" class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] tabular-nums"></span>
+              <span id="homeIdBadge" class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono text-[var(--muted-foreground)]"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-2.5 text-center">
+            <p id="lblHomeAge" class="text-xs text-[var(--muted-foreground)]"></p>
+            <p id="homeAge" class="text-base font-bold tabular-nums mt-0.5 text-[var(--foreground)]">-</p>
+          </div>
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-2.5 text-center">
+            <p id="lblHomeWeight" class="text-xs text-[var(--muted-foreground)]"></p>
+            <p id="homeWeight" class="text-base font-bold tabular-nums mt-0.5 text-[var(--foreground)]">-</p>
+          </div>
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-2.5 text-center">
+            <p id="lblHomeHeight" class="text-xs text-[var(--muted-foreground)]"></p>
+            <p id="homeHeight" class="text-base font-bold tabular-nums mt-0.5 text-[var(--foreground)]">-</p>
+          </div>
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-2.5 text-center">
+            <p class="text-xs text-[var(--muted-foreground)]">BMI</p>
+            <p id="homeBmi" class="text-base font-bold tabular-nums mt-0.5 text-[var(--foreground)]">-</p>
+          </div>
+        </div>
+
+        <!-- Quick Hint for Island -->
+        <p id="lblIslandTip" class="text-xs text-center text-[var(--muted-foreground)]"></p>
+
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 id="lblHomePlanTitle" class="text-base font-bold text-[var(--foreground)]"></h3>
+              <p id="homeScheduleSubtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+            </div>
+            <span id="homeSplitTag" class="hidden px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-xs font-semibold text-[var(--primary)] shrink-0"></span>
+          </div>
+          <button type="button" id="openBuilderBtn"
+            class="w-full py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+            <span id="openBuilderBtnLabel"></span>
+          </button>
+        </div>
+
+        <!-- Home Calories Quick Card -->
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p id="lblHomeCalTitle" class="text-xs text-[var(--muted-foreground)]"></p>
+                <span id="homeGoalBadge" class="px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-[10px] font-bold text-[var(--primary)]"></span>
+              </div>
+              <p id="homeCalTotal" class="text-lg font-bold tabular-nums text-[var(--foreground)] mt-0.5">0 / 0 kcal</p>
+            </div>
+            <button type="button" id="homeOpenCaloriesBtn"
+              class="px-3.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer shrink-0"></button>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--card-border)] overflow-hidden">
+            <div id="homeCalProgressBar" class="h-full rounded-full bg-[var(--primary)] transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)] tabular-nums">
+            <span id="homeCalMacroLine"></span>
+            <span id="homeCalRemaining" class="font-semibold text-[var(--foreground)]"></span>
+          </div>
+        </div>
+
+        <div id="homeTodayCard" class="hidden rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs text-[var(--muted-foreground)]" id="homeTodayDayLabel"></p>
+              <h3 id="homeTodayTitle" class="text-base font-bold text-[var(--foreground)] mt-0.5 truncate"></h3>
+            </div>
+            <button type="button" id="goToScheduleBtn"
+              class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] hover:opacity-85 transition cursor-pointer shrink-0"></button>
+          </div>
+          <div id="homeTodayProgressWrap" class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+              <span id="lblHomeTodayProgress"></span>
+              <span id="homeTodayProgressText" class="tabular-nums font-semibold text-[var(--foreground)]">0 / 0</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--card-border)] overflow-hidden">
+              <div id="homeTodayProgressBar" class="h-full rounded-full bg-[var(--success)] transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="lblHomeWeekTitle" class="text-sm font-bold text-[var(--foreground)]"></h3>
+            <span id="lblHomeWeekSub" class="text-xs text-[var(--muted-foreground)]"></span>
+          </div>
+          <div id="homeWeekStrip" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <div id="homeEquipSummaryCard" class="hidden rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
+          <p id="lblHomeEquipTitle" class="text-xs font-semibold text-[var(--foreground)]"></p>
+          <div id="homeEquipTags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- ===== SCHEDULE VIEW ===== -->
+      <section id="viewSchedule" class="hidden space-y-4 fade-in">
+        <div id="scheduleEmpty" class="hidden rounded-2xl bg-[var(--card)] border border-[var(--border)] p-6 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-[var(--background)] border border-[var(--card-border)] flex items-center justify-center mx-auto text-[var(--muted-foreground)]">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          </div>
+          <div class="space-y-1">
+            <h2 id="lblSchedEmptyTitle" class="text-base font-bold text-[var(--foreground)]"></h2>
+            <p id="lblSchedEmptySub" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <button type="button" id="scheduleEmptyCreateBtn"
+            class="px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition cursor-pointer"></button>
+        </div>
+
+        <div id="scheduleContent" class="hidden space-y-4">
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 id="scheduleSplitName" class="text-base font-bold text-[var(--foreground)]"></h2>
+                  <span id="scheduleModeBadge" class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--card-border)] text-xs font-semibold text-[var(--primary)]"></span>
+                </div>
+                <p id="scheduleMetaText" class="text-xs text-[var(--muted-foreground)] mt-1"></p>
+              </div>
+              <button type="button" id="regenerateScheduleBtn"
+                class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-[var(--foreground)] hover:opacity-85 transition cursor-pointer shrink-0"></button>
+            </div>
+            <p id="scheduleAiNote" class="hidden text-xs leading-relaxed text-[var(--foreground)] p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)]"></p>
+            <div>
+              <button type="button" id="toggleApiJsonBtn" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer"></button>
+              <pre id="apiJsonBox" dir="ltr" class="hidden mt-2 p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono text-[var(--code-foreground)] overflow-x-auto max-h-52 leading-relaxed"></pre>
+            </div>
+          </div>
+
+          <div id="scheduleDayTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist"></div>
+
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p id="selectedDayName" class="text-xs text-[var(--muted-foreground)]"></p>
+                <h3 id="selectedDayFocus" class="text-base font-bold text-[var(--foreground)] mt-0.5 truncate"></h3>
+              </div>
+              <span id="selectedDayCount" class="px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-xs font-semibold tabular-nums text-[var(--foreground)] shrink-0"></span>
+            </div>
+            <div id="selectedDayProgressWrap" class="w-full h-2 rounded-full bg-[var(--card-border)] overflow-hidden">
+              <div id="selectedDayProgressBar" class="h-full rounded-full bg-[var(--success)] transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="selectedDayExercises" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== CALORIES / MEAL SCANNER VIEW ===== -->
+      <section id="viewCalories" class="hidden space-y-4 fade-in">
+        <!-- Daily Nutrition Target & Progress Dashboard -->
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="lblCalTitle" class="text-base font-bold text-[var(--foreground)]"></h2>
+                <span id="calGoalBadge" class="px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-[11px] font-bold text-[var(--primary)]"></span>
+              </div>
+              <p id="lblCalSub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="calEditGoalBtn"
+                class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-semibold text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer"></button>
+              <span class="px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-xs font-semibold text-[var(--primary)] tabular-nums" id="calDailyCountBadge">0</span>
+            </div>
+          </div>
+
+          <!-- Calorie Progress Bar -->
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-2">
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="flex items-baseline gap-1.5">
+                <span id="sumKcal" class="text-2xl font-bold tabular-nums text-[var(--foreground)]">0</span>
+                <span class="text-xs text-[var(--muted-foreground)] tabular-nums">/ <span id="targetKcal">0</span> kcal</span>
+              </div>
+              <span id="calRemainingText" class="text-xs font-bold tabular-nums text-[var(--primary)]"></span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[var(--card-border)] overflow-hidden">
+              <div id="calProgressBar" class="h-full rounded-full bg-[var(--primary)] transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Macro Progress Cards -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--card-border)] p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <p id="lblSumProt" class="text-[11px] font-medium text-[var(--muted-foreground)]"></p>
+              </div>
+              <p class="text-xs font-bold tabular-nums text-[var(--primary)]"><span id="sumProt">0g</span> <span class="text-[10px] font-normal text-[var(--muted-foreground)]">/ <span id="targetProt">0g</span></span></p>
+              <div class="w-full h-1.5 rounded-full bg-[var(--card-border)] overflow-hidden">
+                <div id="protProgressBar" class="h-full rounded-full bg-[var(--primary)] transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--card-border)] p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <p id="lblSumCarb" class="text-[11px] font-medium text-[var(--muted-foreground)]"></p>
+              </div>
+              <p class="text-xs font-bold tabular-nums text-[var(--accent)]"><span id="sumCarb">0g</span> <span class="text-[10px] font-normal text-[var(--muted-foreground)]">/ <span id="targetCarb">0g</span></span></p>
+              <div class="w-full h-1.5 rounded-full bg-[var(--card-border)] overflow-hidden">
+                <div id="carbProgressBar" class="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--card-border)] p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <p id="lblSumFat" class="text-[11px] font-medium text-[var(--muted-foreground)]"></p>
+              </div>
+              <p class="text-xs font-bold tabular-nums text-[var(--warning)]"><span id="sumFat">0g</span> <span class="text-[10px] font-normal text-[var(--muted-foreground)]">/ <span id="targetFat">0g</span></span></p>
+              <div class="w-full h-1.5 rounded-full bg-[var(--card-border)] overflow-hidden">
+                <div id="fatProgressBar" class="h-full rounded-full bg-[var(--warning)] transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BMR / TDEE / Adjustment / Water Breakdown -->
+          <div class="grid grid-cols-4 gap-1.5 pt-1 border-t border-[var(--card-border)] text-center">
+            <div class="p-1.5 rounded-lg bg-[var(--background)]">
+              <p id="lblCalBmr" class="text-[10px] text-[var(--muted-foreground)]"></p>
+              <p id="calBmrVal" class="text-xs font-bold tabular-nums text-[var(--foreground)] mt-0.5">-</p>
+            </div>
+            <div class="p-1.5 rounded-lg bg-[var(--background)]">
+              <p id="lblCalTdee" class="text-[10px] text-[var(--muted-foreground)]"></p>
+              <p id="calTdeeVal" class="text-xs font-bold tabular-nums text-[var(--foreground)] mt-0.5">-</p>
+            </div>
+            <div class="p-1.5 rounded-lg bg-[var(--background)]">
+              <p id="lblCalAdj" class="text-[10px] text-[var(--muted-foreground)]"></p>
+              <p id="calAdjVal" class="text-xs font-bold tabular-nums text-[var(--primary)] mt-0.5">-</p>
+            </div>
+            <div class="p-1.5 rounded-lg bg-[var(--background)]">
+              <p id="lblCalWater" class="text-[10px] text-[var(--muted-foreground)]"></p>
+              <p id="calWaterVal" class="text-xs font-bold tabular-nums text-[var(--success)] mt-0.5">-</p>
+            </div>
+          </div>
+          <p id="calFormulaNote" class="text-[10px] text-[var(--muted-foreground)] text-center"></p>
+        </div>
+
+        <!-- Camera / Scanner Card -->
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="lblScanMealTitle" class="text-sm font-bold text-[var(--foreground)]"></h3>
+            <span id="lblScanDemoBadge" class="text-xs text-[var(--muted-foreground)]"></span>
+          </div>
+
+          <!-- Preview Area -->
+          <div id="mealPreviewBox" class="relative w-full h-44 rounded-2xl bg-[var(--background)] border border-dashed border-[var(--border)] flex flex-col items-center justify-center overflow-hidden text-center px-4">
+            <img id="mealPreviewImg" alt="" class="hidden w-full h-full object-cover" />
+            <div id="mealPreviewEmpty" class="space-y-2">
+              <div class="w-11 h-11 rounded-2xl bg-[var(--card)] border border-[var(--card-border)] flex items-center justify-center mx-auto text-[var(--primary)]">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+              </div>
+              <p id="lblCameraEmptyText" class="text-xs text-[var(--muted-foreground)]"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label for="mealCameraInput" class="py-2.5 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold text-center hover:opacity-90 transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+              <span id="lblTakePhotoBtn"></span>
+            </label>
+            <input id="mealCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+            <label for="mealGalleryInput" class="py-2.5 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-[var(--foreground)] text-center hover:opacity-85 transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              <span id="lblPickGalleryBtn"></span>
+            </label>
+            <input id="mealGalleryInput" type="file" accept="image/*" class="hidden" />
+          </div>
+
+          <p id="lblAutoScanHint" class="text-[11px] text-center text-[var(--muted-foreground)]"></p>
+
+          <div id="mealAnalyzingSpinner" class="hidden py-4 flex flex-col items-center gap-2 text-center">
+            <div class="w-7 h-7 spinner"></div>
+            <p id="lblMealAnalyzing" class="text-xs font-semibold text-[var(--foreground)]"></p>
+          </div>
+
+          <!-- Latest Analysis Result -->
+          <div id="mealResultCard" class="hidden rounded-2xl bg-[var(--background)] border border-[var(--card-border)] p-4 space-y-3"></div>
+        </div>
+
+        <!-- Meal History Log -->
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="lblMealLogTitle" class="text-sm font-bold text-[var(--foreground)]"></h3>
+            <button type="button" id="clearMealLogBtn" class="hidden text-xs font-medium text-[var(--error)] hover:underline cursor-pointer"></button>
+          </div>
+          <div id="mealLogList" class="space-y-2.5"></div>
+          <p id="mealLogEmpty" class="hidden py-5 text-center text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+      </section>
+
+      <!-- ===== EXERCISES LIBRARY VIEW ===== -->
+      <section id="viewExercises" class="hidden space-y-4 fade-in">
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="lblExLibTitle" class="text-base font-bold text-[var(--foreground)]"></h2>
+            <label class="inline-flex items-center gap-1.5 text-xs text-[var(--foreground)] cursor-pointer select-none">
+              <input id="onlyMyEquipToggle" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+              <span id="lblOnlyMyEquip"></span>
+            </label>
+          </div>
+          <input id="exerciseSearchInput" type="search"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          <div id="muscleFilterChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+        <div id="exercisesLibraryList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ===== PROFILE VIEW ===== -->
+      <section id="viewProfile" class="hidden space-y-4 fade-in">
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-5">
+          <div class="flex items-center gap-4">
+            <div class="relative shrink-0">
+              <div id="profileAvatarPreview" class="w-16 h-16 rounded-full bg-[var(--background)] border border-[var(--border)] flex items-center justify-center overflow-hidden text-lg font-bold text-[var(--foreground)]"></div>
+              <label for="profileAvatarInput"
+                class="absolute -bottom-1 -end-1 w-7 h-7 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center border-2 border-[var(--card)] cursor-pointer hover:opacity-90">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+              </label>
+              <input id="profileAvatarInput" type="file" accept="image/*" class="hidden" />
+            </div>
+            <div class="min-w-0">
+              <h2 id="profileFullName" class="text-lg font-bold text-[var(--foreground)] truncate"></h2>
+              <p id="profileIdentifier" class="text-xs text-[var(--muted-foreground)] truncate mt-0.5"></p>
+              <p id="profileBmiNote" class="text-xs font-medium text-[var(--foreground)] mt-1"></p>
+              <p id="profileCalNote" class="text-[11px] font-semibold text-[var(--primary)] mt-0.5 tabular-nums"></p>
+            </div>
+          </div>
+
+          <form id="profileForm" class="space-y-4">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="profFirstName" id="lblProfFirstName" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+                <input id="profFirstName" type="text" required
+                  class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              </div>
+              <div>
+                <label for="profLastName" id="lblProfLastName" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+                <input id="profLastName" type="text" required
+                  class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="profAge" id="lblProfAge" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+                <input id="profAge" type="number" min="12" max="90" required
+                  class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              </div>
+              <div>
+                <label for="profWeight" id="lblProfWeight" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+                <input id="profWeight" type="number" min="30" max="250" step="0.5" required
+                  class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              </div>
+              <div>
+                <label for="profHeight" id="lblProfHeight" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+                <input id="profHeight" type="number" min="120" max="230" required
+                  class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              </div>
+            </div>
+
+            <div>
+              <p id="lblProfGender" class="text-xs font-medium text-[var(--muted-foreground)] mb-1.5"></p>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-prof-gender="male" id="profGenderMaleBtn" class="prof-gender-btn py-2 rounded-xl border text-xs font-bold transition cursor-pointer"></button>
+                <button type="button" data-prof-gender="female" id="profGenderFemaleBtn" class="prof-gender-btn py-2 rounded-xl border text-xs font-bold transition cursor-pointer"></button>
+              </div>
+            </div>
+
+            <div>
+              <label for="profGoal" id="lblProfGoal" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+              <select id="profGoal"
+                class="w-full px-3 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] cursor-pointer"></select>
+            </div>
+
+            <div>
+              <p id="lblProfLocation" class="text-xs font-semibold text-[var(--foreground)] mb-2"></p>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" data-prof-loc="gym" id="profLocGymBtn" class="prof-loc-btn py-2.5 rounded-xl border text-xs font-bold transition cursor-pointer"></button>
+                <button type="button" data-prof-loc="home" id="profLocHomeBtn" class="prof-loc-btn py-2.5 rounded-xl border text-xs font-bold transition cursor-pointer"></button>
+              </div>
+            </div>
+
+            <div id="profEquipmentSection" class="hidden space-y-2 p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+              <p id="lblProfEquip" class="text-xs font-semibold text-[var(--foreground)]"></p>
+              <div id="profEquipmentChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <p id="lblProfDays" class="text-xs font-semibold text-[var(--foreground)]"></p>
+                <span id="profDaysCount" class="text-xs text-[var(--muted-foreground)] tabular-nums"></span>
+              </div>
+              <div id="profDaysChips" class="grid grid-cols-4 gap-1.5"></div>
+            </div>
+
+            <button type="submit" id="btnProfSave"
+              class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition cursor-pointer"></button>
+          </form>
+        </div>
+
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p id="lblProfSwitchTitle" class="text-xs font-semibold text-[var(--foreground)]"></p>
+            <p id="accountsCountText" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+          </div>
+          <button type="button" id="profileLogoutBtn"
+            class="px-3.5 py-2 rounded-xl border border-[var(--error)] text-xs font-semibold text-[var(--error)] hover:opacity-85 transition cursor-pointer shrink-0"></button>
+        </div>
+      </section>
+
+      <!-- ===== SETTINGS VIEW ===== -->
+      <section id="viewSettings" class="hidden space-y-4 fade-in">
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[var(--background)] border border-[var(--card-border)] flex items-center justify-center text-[var(--primary)] shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 id="lblSetIdTitle" class="text-sm font-bold text-[var(--foreground)]"></h2>
+              <p id="lblSetIdSub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+            </div>
+          </div>
+
+          <form id="settingsIdForm" class="space-y-2.5">
+            <div class="flex gap-2">
+              <input id="settingsCustomIdInput" type="text" dir="ltr" maxlength="40" required
+                class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-mono text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              <button type="button" id="copyIdBtn"
+                class="px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-[var(--foreground)] hover:opacity-85 transition cursor-pointer shrink-0"></button>
+            </div>
+            <button type="submit" id="saveIdBtn"
+              class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer"></button>
+          </form>
+        </div>
+
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[var(--background)] border border-[var(--card-border)] flex items-center justify-center text-[var(--primary)] shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 id="lblSetLangTitle" class="text-sm font-bold text-[var(--foreground)]"></h2>
+              <p id="lblSetLangSub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-lang="ar" class="lang-btn py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer">العربية</button>
+            <button type="button" data-lang="en" class="lang-btn py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer">English</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[var(--background)] border border-[var(--card-border)] flex items-center justify-center text-[var(--primary)] shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 id="lblSetThemeTitle" class="text-sm font-bold text-[var(--foreground)]"></h2>
+              <p id="lblSetThemeSub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-theme-choice="light" id="themeLightBtn"
+              class="theme-btn py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1.5"></button>
+            <button type="button" data-theme-choice="dark" id="themeDarkBtn"
+              class="theme-btn py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1.5"></button>
+          </div>
+        </div>
+
+        <div class="hidden rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[var(--background)] border border-[var(--card-border)] flex items-center justify-center text-[var(--primary)] shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 id="lblSetNavTitle" class="text-sm font-bold text-[var(--foreground)]"></h2>
+              <p id="lblSetNavSub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-nav-style="classic" id="navStyleClassicBtn"
+              class="nav-style-btn py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+              <span id="lblNavStyleClassic"></span>
+            </button>
+            <button type="button" data-nav-style="dynamic" id="navStyleDynamicBtn"
+              class="nav-style-btn py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="6" rx="3"></rect><circle cx="15.5" cy="10" r="1"></circle></svg>
+              <span id="lblNavStyleDynamic"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[var(--background)] border border-[var(--card-border)] flex items-center justify-center text-[var(--primary)] shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 id="lblSetApiTitle" class="text-sm font-bold text-[var(--foreground)]"></h2>
+              <p id="lblSetApiSub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+            </div>
+          </div>
+
+          <form id="settingsApiKeyForm" class="space-y-2.5">
+                        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-2">
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer"
+                class="w-full py-2 px-3 rounded-xl border border-[var(--primary)] text-[var(--primary)] text-xs font-bold flex items-center justify-center gap-1.5 hover:opacity-85 transition">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                <span id="lblGetGeminiKeyBtn">احصل على مفتاح Gemini API مجانًا</span>
+              </a>
+              <ol id="lblGeminiStepsList" class="text-[11px] text-[var(--muted-foreground)] list-decimal list-inside space-y-1 leading-relaxed">
+                <li>اضغط على الزر فوق لفتح موقع Google AI Studio وسجّل بحساب Google.</li>
+                <li>اضغط على Create API key ثم اختر مشروع جديد أو حالي.</li>
+                <li>انسخ المفتاح (يبدأ بـ AIza...) وارجع هنا.</li>
+                <li>الصق المفتاح في الخانة فوق واضغط «حفظ المفتاح».</li>
+              </ol>
+            </div>
+            <input id="settingsApiKeyInput" type="password" dir="ltr" placeholder="AIza..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-mono text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            <div>
+              <label for="settingsGeminiModelSelect" id="lblSetGeminiModel" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1"></label>
+              <select id="settingsGeminiModelSelect" dir="ltr"
+                class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] cursor-pointer">
+                <option value="auto">Auto (3.5 → 2.5 → 2.0)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" id="saveApiKeyBtn"
+                class="flex-1 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer"></button>
+              <button type="button" id="clearApiKeyBtn"
+                class="px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-[var(--error)] hover:opacity-85 transition cursor-pointer shrink-0"></button>
+            </div>
+          </form>
+        </div>
+        <!-- Seasonal Effects Toggle -->
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 id="lblSetSeasonTitle" class="text-sm font-bold text-[var(--foreground)]">أجواء المناسبات والفصول</h2>
+            <p id="lblSetSeasonSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">تبديل تلقائي للأجواء والتأثيرات حسب التاريخ طوال السنة</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="seasonalToggle" class="sr-only peer" checked />
+            <div class="w-11 h-6 bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
+          </label>
+        </div>
+
+        <!-- Connect Us (Instagram Card) -->
+        <a href="https://www.instagram.com/shadyaym2n?avpt=eWR6czg4bXlyajl4&utm_source=qr" target="_blank" rel="noopener noreferrer"
+          class="block rounded-2xl p-4 text-white shadow-md hover:opacity-95 active:scale-[0.99] transition"
+          style="background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center shrink-0">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p id="lblConnectUsTitle" class="text-sm font-bold truncate">Connect Us • تواصل معنا</p>
+                <p class="text-xs text-white/90 font-mono truncate" dir="ltr">@shadyaym2n</p>
+              </div>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-white text-[#dc2743] text-xs font-bold shrink-0">Instagram</span>
+          </div>
+        </a>
+      </section>
+    </main>
+
+    <!-- Classic Fixed Bottom Navigation Bar (shown when navStyle === 'classic') -->
+    <nav id="classicBottomNav" class="hidden scroll-dock-wrapper fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 px-3 pb-2 pt-1" role="navigation" aria-label="Scroll Wheel Navigation">
+      <div class="scroll-dock-bar relative mx-auto rounded-full px-1 py-1.5">
+        <!-- Fixed Center Elevated Circle Frame -->
+        <div class="scroll-dock-center-ring pointer-events-none" aria-hidden="true"></div>
+        <!-- Scrollable Track -->
+        <div id="scrollDockTrack" class="scroll-dock-track flex items-center overflow-x-auto no-scrollbar" dir="ltr">
+          <button type="button" data-nav="home" class="classic-nav-btn scroll-dock-item flex flex-col items-center justify-center gap-0.5 shrink-0 cursor-pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span id="classicNavLblHome" class="text-[9px] font-semibold truncate max-w-full"></span>
+          </button>
+          <button type="button" data-nav="schedule" class="classic-nav-btn scroll-dock-item flex flex-col items-center justify-center gap-0.5 shrink-0 cursor-pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span id="classicNavLblSchedule" class="text-[9px] font-semibold truncate max-w-full"></span>
+          </button>
+          <button type="button" data-nav="calories" class="classic-nav-btn scroll-dock-item flex flex-col items-center justify-center gap-0.5 shrink-0 cursor-pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            <span id="classicNavLblCalories" class="text-[9px] font-semibold truncate max-w-full"></span>
+          </button>
+          <button type="button" data-nav="exercises" class="classic-nav-btn scroll-dock-item flex flex-col items-center justify-center gap-0.5 shrink-0 cursor-pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"></path><path d="m18 22 4-4"></path><path d="m2 6 4-4"></path><path d="m3 10 7-7"></path><path d="m14 21 7-7"></path></svg>
+            <span id="classicNavLblExercises" class="text-[9px] font-semibold truncate max-w-full"></span>
+          </button>
+          <button type="button" data-nav="profile" class="classic-nav-btn scroll-dock-item flex flex-col items-center justify-center gap-0.5 shrink-0 cursor-pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span id="classicNavLblProfile" class="text-[9px] font-semibold truncate max-w-full"></span>
+          </button>
+          <button type="button" data-nav="settings" class="classic-nav-btn scroll-dock-item flex flex-col items-center justify-center gap-0.5 shrink-0 cursor-pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <span id="classicNavLblSettings" class="text-[9px] font-semibold truncate max-w-full"></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Floating Side AI Assistant Button -->
+    <button type="button" id="aiFabBtn"
+      class="fixed bottom-5 end-4 z-40 h-12 px-4 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] shadow-lg flex items-center gap-2 text-xs font-bold hover:opacity-95 active:scale-95 transition cursor-pointer"
+      aria-label="Open AI Assistant">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"></path>
+      </svg>
+      <span id="aiFabLabel">AI</span>
+    </button>
+  </div>
+
+  <!-- ===================== AI ASSISTANT MODAL ===================== -->
+  <div id="aiModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="sheet-up w-full max-w-md h-[78vh] max-h-[620px] flex flex-col rounded-t-3xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+      <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"></path></svg>
+          </div>
+          <div class="min-w-0">
+            <h2 id="aiModalTitle" class="text-sm font-bold text-[var(--foreground)] truncate"></h2>
+            <p id="aiModalSub" class="text-xs text-[var(--muted-foreground)] truncate"></p>
+          </div>
+        </div>
+        <button type="button" id="closeAiBtn"
+          class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)] cursor-pointer"
+          aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div id="aiMessagesList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+      <div class="px-3 py-2 border-t border-[var(--card-border)] flex gap-1.5 overflow-x-auto no-scrollbar shrink-0" id="aiQuickChips"></div>
+
+      <form id="aiChatForm" class="p-3 border-t border-[var(--border)] flex gap-2 shrink-0 bg-[var(--card)]">
+        <input id="aiChatInput" type="text" required
+          class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+        <button type="submit" id="aiSendBtn"
+          class="px-4 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 transition cursor-pointer shrink-0"></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== SCHEDULE BUILDER MODAL ===================== -->
+  <div id="builderModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="builderTitle">
+    <div class="sheet-up w-full max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+        <h2 id="builderTitle" class="text-base font-bold text-[var(--foreground)]"></h2>
+        <button type="button" id="closeBuilderBtn"
+          class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)] transition cursor-pointer"
+          aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+        <button type="button" id="builderModeAiBtn" class="py-2 rounded-lg text-xs font-bold transition cursor-pointer"></button>
+        <button type="button" id="builderModeManualBtn" class="py-2 rounded-lg text-xs font-bold transition cursor-pointer"></button>
+      </div>
+
+      <div id="builderAiPanel" class="space-y-3">
+        <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-2">
+          <p id="lblBuilderAiTitle" class="text-xs font-bold text-[var(--foreground)]"></p>
+          <ul id="builderAiSummaryList" class="space-y-1 text-xs text-[var(--muted-foreground)] list-disc list-inside"></ul>
+        </div>
+      </div>
+
+      <div id="builderManualPanel" class="hidden space-y-2">
+        <p id="lblBuilderManualTitle" class="text-xs font-semibold text-[var(--foreground)]"></p>
+        <div id="manualSplitGrid" class="grid grid-cols-1 gap-2"></div>
+      </div>
+
+      <div id="builderLoading" class="hidden py-6 flex flex-col items-center justify-center gap-3 text-center">
+        <div class="w-8 h-8 spinner"></div>
+        <p id="lblBuilderLoading" class="text-xs font-semibold text-[var(--foreground)]"></p>
+      </div>
+
+      <div id="builderActions" class="flex gap-2 pt-1">
+        <button type="button" id="generateScheduleBtn"
+          class="flex-1 py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition cursor-pointer"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== EXERCISE GUIDE MODAL ===================== -->
+  <div id="exerciseGuideModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="exGuideTitle">
+    <div class="sheet-up w-full max-w-md max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+        <div class="min-w-0">
+          <h2 id="exGuideTitle" class="text-base font-bold text-[var(--foreground)] truncate"></h2>
+          <p id="exGuideMeta" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+        </div>
+        <button type="button" id="closeExGuideBtn" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--background)] cursor-pointer" aria-label="Close">✕</button>
+      </div>
+
+      <div id="exGuideDiagram" class="rounded-2xl bg-[var(--background)] border border-[var(--card-border)] p-3 flex items-center justify-center"></div>
+
+      <div id="exGuideLoading" class="hidden py-4 flex flex-col items-center gap-2">
+        <div class="w-7 h-7 spinner"></div>
+        <p id="exGuideLoadingText" class="text-xs text-[var(--muted-foreground)]">جاري جلب شرح التمرين عبر Gemini...</p>
+      </div>
+
+      <div id="exGuideBody" class="space-y-3 text-xs leading-relaxed text-[var(--foreground)]"></div>
+
+      <div class="flex gap-2 pt-1">
+        <a id="exGuideYoutubeLink" href="#" target="_blank" rel="noopener noreferrer"
+          class="flex-1 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-center text-xs font-semibold text-[var(--foreground)] hover:border-[var(--primary)] transition">
+          مشاهدة على YouTube
+        </a>
+        <button type="button" id="exGuideRefreshBtn"
+          class="px-3.5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+          تحديث بالـ AI
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-xs font-semibold shadow-lg whitespace-nowrap" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
