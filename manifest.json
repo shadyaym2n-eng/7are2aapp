@@ -1,0 +1,23 @@
+{
+  "name": "حريقة — جدول تمرينك الشخصي",
+  "short_name": "حريقة",
+  "description": "مدربك الشخصي: تمارين • سعرات • مساعد AI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0c1117",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "1.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
